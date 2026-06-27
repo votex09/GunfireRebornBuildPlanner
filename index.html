@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gunfire Reborn Build Editor</title>
+<style>
+:root {
+  --bg:#13110e;
+  --panel:rgba(8,8,10,.88);
+  
+  --gold:#FFD71E;
+  --white:#E8E8E8;
+  --note:#AAE1AA;
+  --teal:#55DECD;
+  --cyan:#69DADA;
+  --yellow:#FFE855;
+
+}
+
+* {
+  box-sizing:border-box
+}
+
+html,body {
+  margin:0;
+  background:var(--bg);
+  color:var(--white);
+  font-family:"Segoe UI",system-ui,sans-serif
+}
+
+.toolbar {
+  position:sticky;
+  top:0;
+  z-index:50;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+  
+  padding:10px 14px;
+  background:#0c0b09;
+  border-bottom:1px solid #2a2722
+}
+
+.toolbar h1 {
+  font-size:15px;
+  margin:0 8px 0 0;
+  color:var(--gold);
+  letter-spacing:.5px
+}
+
+.btn {
+  background:#1e1b16;
+  color:var(--white);
+  border:1px solid #3a352c;
+  border-radius:7px;
+  padding:7px 13px;
+  
+  font-size:13px;
+  cursor:pointer;
+  font-weight:600
+}
+
+.btn:hover {
+  background:#2a261f;
+  border-color:#554d3f
+}
+
+.btn.gold {
+  border-color:#6b5a10;
+  color:var(--gold)
+}
+
+.btn.on {
+  background:#3a2f10;
+  border-color:var(--gold);
+  color:var(--gold)
+}
+
+select.btn {
+  appearance:none;
+  padding-right:26px
+}
+
+.hint {
+  font-size:12px;
+  color:#8a8276;
+  margin-left:auto
+}
+
+.stage-wrap {
+  padding:16px;
+  display:flex;
+  justify-content:center
+}
+
+.stage-export {
+  width:100%;
+  max-width:1880px;
+  display:flex;
+  flex-direction:row;
+  align-items:stretch;
+  gap:10px;
+  flex-wrap:wrap
+}
+.build-card {
+  flex:1 1 620px;
+  min-width:0;
+  display:flex;
+  flex-direction:column
+}
+.scrolls-section {
+  flex:0 0 clamp(300px,21vw,380px);
+  background:var(--panel);
+  border:2px solid rgba(190,190,190,.86);
+  border-radius:8px;
+  padding:.55em .7em;
+  display:flex;
+  flex-direction:column;
+  min-width:0
+}
+.scrolls-section .ptitle {margin-bottom:.3em}
+#scroll-list {overflow:visible}
+.scroll-row {
+  display:flex;
+  gap:7px;
+  margin:.22em 0;
+  align-items:flex-start;
+  border-left:3px solid var(--rar,#888);
+  padding-left:6px
+}
+.scroll-name {
+  color:#fff;
+  font-weight:800;
+  font-size:clamp(9px,1.05vw,14px);
+  display:block
+}
+.scroll-rar {
+  font-size:.7em;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  margin-left:6px;
+  color:var(--rar,#888)
+}
+.scroll-desc {
+  color:#cfcabe;
+  font-size:clamp(7px,.84vw,11px);
+  line-height:1.18;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  line-clamp:3;
+  overflow:hidden
+}
+.scroll-desc:focus {
+  -webkit-line-clamp:unset;
+  line-clamp:unset;
+  overflow:visible
+}
+.scroll-rm {
+  flex:0 0 auto;
+  background:none;
+  border:none;
+  color:#a06;
+  cursor:pointer;
+  font-size:1.1em;
+  line-height:1;
+  padding:0 2px
+}
+.scroll-rm:hover {color:#f06}
+
+.stage-top-row,.stage-bot-row {
+  display:flex;
+  gap:6px;
+  background:#0d0b09;
+  padding:5px 6px
+}
+
+.stage-top-row {
+  border-radius:6px 6px 0 0;
+  border-bottom:1px solid #2a2722
+}
+
+.stage-bot-row {
+  border-radius:0 0 6px 6px;
+  border-top:1px solid #2a2722
+}
+
+.stage {
+  position:relative;
+  width:100%;
+  overflow:hidden;
+  background:#0d0b09
+}
+
+.stage img.bg {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  object-fit:cover;
+  object-position:50% 50%;
+  filter:brightness(.32) saturate(.85);
+  pointer-events:none
+}
+
+.stage-overlay {
+  position:absolute;
+  inset:0;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(13,11,9,.12),rgba(13,11,9,.8));
+  pointer-events:none
+}
+
+/* ascension trees */
+.asc-area {
+  position:relative;
+  z-index:1;
+  padding:14px 16px 16px
+}
+
+.asc-trees {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px
+}
+
+.asc-tree-hdr {
+  text-align:center;
+  margin:0 0 8px;
+  padding-bottom:4px;
+  border-bottom:1px solid rgba(255,215,30,.32)
+}
+
+.asc-tree-name {
+  color:var(--gold);
+  font-weight:800;
+  font-size:clamp(11px,1.35vw,18px);
+  line-height:1.12
+}
+
+.asc-tree-sub {
+  color:var(--note);
+  font-size:clamp(7px,.85vw,11px)
+}
+
+.asc-card {
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:rgba(8,8,8,.6);
+  border:2px solid #4a4a4a;
+  border-left-width:6px;
+  border-radius:6px;
+  padding:4px 6px;
+  margin-bottom:6px;
+  min-height:clamp(34px,4vw,52px)
+}
+
+.asc-icon {
+  flex:0 0 auto;
+  width:clamp(30px,3.4vw,46px);
+  height:clamp(30px,3.4vw,46px);
+  border-radius:4px;
+  background:rgba(0,0,0,.4);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden
+}
+
+.asc-icon img {
+  width:100%;
+  height:100%;
+  object-fit:contain
+}
+
+.asc-icon .ph {
+  font-weight:800;
+  color:#fff;
+  opacity:.85;
+  font-size:clamp(10px,1.3vw,17px)
+}
+
+.asc-card .lbl {
+  flex:1;
+  min-width:0;
+  color:#fff;
+  font-weight:700;
+  font-size:clamp(8px,.95vw,13px);
+  line-height:1.14;
+  outline:none
+}
+
+.asc-card .lbl:focus {
+  box-shadow:0 0 0 2px var(--gold);
+  border-radius:3px
+}
+
+.asc-badge {
+  flex:0 0 auto;
+  width:clamp(18px,2vw,27px);
+  height:clamp(18px,2vw,27px);
+  border-radius:50%;
+  border:2px solid #fff;
+  background:#333;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-weight:800;
+  font-size:clamp(9px,1.15vw,15px);
+  cursor:pointer
+}
+
+/* extra ascensions */
+.extra-sec {
+  position:relative;
+  z-index:1;
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid rgba(255,215,30,.28)
+}
+
+.extra-hdr {
+  color:var(--gold);
+  font-weight:800;
+  font-size:clamp(11px,1.4vw,18px);
+  margin:0 0 8px;
+  display:flex;
+  align-items:center;
+  gap:10px
+}
+
+.extra-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px
+}
+
+.extra-card {
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:rgba(8,8,8,.6);
+  border:2px solid #4a4a4a;
+  border-left-width:6px;
+  border-radius:6px;
+  padding:6px 26px 6px 8px;
+  min-height:clamp(40px,4.5vw,58px)
+}
+
+.extra-card .asc-badge {
+  margin-top:1px
+}
+
+.extra-card .ec-body {
+  flex:1;
+  min-width:0
+}
+
+.extra-name {
+  color:#fff;
+  font-weight:700;
+  font-size:clamp(9px,1vw,14px);
+  line-height:1.15;
+  outline:none
+}
+
+.extra-src {
+  color:var(--note);
+  font-size:clamp(7px,.8vw,11px);
+  font-style:italic;
+  margin-top:1px
+}
+
+.apick-opt {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:7px 14px;
+  cursor:pointer;
+  border-bottom:1px solid #1e1c18
+}
+
+.apick-opt:hover {
+  background:#252320
+}
+
+.apick-ic {
+  flex:0 0 auto;
+  width:34px;
+  height:34px;
+  border-radius:4px;
+  background:rgba(0,0,0,.4);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden
+}
+
+.apick-ic img {
+  width:100%;
+  height:100%;
+  object-fit:contain
+}
+
+.apick-ic .ph {
+  font-weight:800;
+  color:#fff;
+  opacity:.85;
+  font-size:13px
+}
+
+.apick-name {
+  font-weight:600;
+  color:var(--white);
+  font-size:.9em;
+  line-height:1.2
+}
+
+.apick-desc {
+  color:#998;
+  font-size:.78em;
+  line-height:1.3;
+  margin-top:1px;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden
+}
+
+.extra-rm {
+  position:absolute;
+  top:3px;
+  right:6px;
+  color:#777;
+  cursor:pointer;
+  font-weight:700;
+  font-size:15px;
+  line-height:1
+}
+
+.extra-rm:hover {
+  color:#F03C3C
+}
+
+.asc-badge.drop-over {
+  outline:3px solid var(--gold);
+  outline-offset:1px
+}
+
+.panel {
+  background:var(--panel);
+  border:2px solid rgba(190,190,190,.86);
+  border-radius:8px;
+  
+  padding:.55em .7em;
+  overflow:visible;
+  display:flex;
+  flex-direction:column;
+  flex:1
+}
+
+.ptitle {
+  color:var(--gold);
+  font-weight:800;
+  font-size:clamp(11px,1.55vw,21px);
+  margin:0 0 .2em
+}
+
+.pnote {
+  color:var(--note);
+  font-size:clamp(8px,.95vw,13px);
+  margin:.1em 0 .25em
+}
+
+.pbody {
+  color:var(--white);
+  font-size:clamp(8px,.92vw,13px);
+  line-height:1.22
+}
+
+.psub {
+  color:var(--cyan);
+  font-weight:700;
+  font-size:clamp(9px,1.05vw,14px);
+  margin:.3em 0 .12em
+}
+
+.psubbody {
+  color:var(--yellow);
+  font-size:clamp(8px,.92vw,13px);
+  line-height:1.2
+}
+
+[contenteditable] {
+  outline:none;
+  word-break:break-word;
+  overflow-wrap:break-word;
+  max-width:100%
+}
+
+[contenteditable]:focus {
+  box-shadow:0 0 0 2px var(--gold);
+  border-radius:3px
+}
+
+.legend-row {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:.18em 0
+}
+
+.legend-badge {
+  width:clamp(16px,1.95vw,26px);
+  height:clamp(16px,1.95vw,26px);
+  border-radius:50%;
+  border:2px solid #fff;
+  
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-weight:800;
+  font-size:clamp(8px,1.25vw,16px);
+  flex:0 0 auto
+}
+
+.legend-txt {
+  font-size:clamp(8px,1.02vw,14px);
+  color:#eee
+}
+
+.bless-row {
+  display:flex;
+  gap:7px;
+  margin:.16em 0;
+  align-items:flex-start
+}
+
+.bless-badge {
+  flex:0 0 auto;
+  width:clamp(15px,1.85vw,24px);
+  height:clamp(15px,1.85vw,24px);
+  border-radius:50%;
+  border:2px solid #fff;
+  
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-weight:800;
+  font-size:clamp(8px,1.15vw,15px);
+  cursor:pointer;
+  margin-top:.05em
+}
+
+.bless-icon {
+  flex:0 0 auto;
+  width:clamp(20px,2.3vw,32px);
+  height:clamp(20px,2.3vw,32px);
+  border-radius:4px;
+  background:rgba(0,0,0,.4);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  margin-top:.05em
+}
+.bless-icon img {
+  width:100%;
+  height:100%;
+  object-fit:contain
+}
+.bless-icon .ph {
+  font-weight:800;
+  color:#fff;
+  opacity:.85;
+  font-size:clamp(8px,1vw,13px)
+}
+
+.bless-name {
+  color:var(--teal);
+  font-weight:800;
+  font-size:clamp(9px,1.12vw,15px);
+  display:block
+}
+
+.bless-desc {
+  color:var(--white);
+  font-size:clamp(7px,.88vw,12px);
+  line-height:1.15
+}
+
+.scroll {
+  overflow:visible
+}
+
+.wimg-wrap {
+  background:#1a1714;
+  border:1px dashed #3a352c;
+  border-radius:4px;
+  
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden
+}
+
+.wimg-wrap:hover {
+  border-color:#6b5a10
+}
+
+.wimg-wrap img {
+  width:100%;
+  height:100%;
+  object-fit:contain
+}
+
+.wimg-placeholder {
+  color:#4a4640;
+  font-size:clamp(7px,.85vw,11px);
+  text-align:center;
+  pointer-events:none;
+  line-height:1.4
+}
+
+.wname {
+  font-weight:800;
+  color:var(--gold);
+  font-size:clamp(9px,1.2vw,16px);
+  margin:.15em 0 .1em;
+  outline:none
+}
+
+.wname:empty::before {
+  content:attr(data-placeholder);
+  color:#444;
+  pointer-events:none
+}
+
+.wname:focus {
+  box-shadow:0 0 0 2px var(--gold);
+  border-radius:2px
+}
+
+[contenteditable][data-placeholder]:empty::before {
+  content:attr(data-placeholder);
+  color:#555;
+  pointer-events:none;
+  font-style:italic
+}
+
+.legend-badge[draggable] {
+  cursor:grab
+}
+
+.legend-badge[draggable]:active {
+  cursor:grabbing
+}
+
+.bless-badge.drop-over {
+  outline:3px solid var(--gold);
+  outline-offset:1px
+}
+
+.char-portrait {
+  flex:0 0 auto;
+  width:clamp(52px,6vw,86px);
+  height:clamp(52px,6vw,86px);
+  border-radius:8px;
+  border:2px solid var(--gold);
+  object-fit:cover;
+  background:#0d0b09
+}
+
+.add-btn {
+  background:none;
+  border:1px dashed #2a4a3a;
+  color:var(--teal);
+  border-radius:5px;
+  
+  padding:3px 8px;
+  font-size:clamp(8px,.85vw,12px);
+  cursor:pointer;
+  margin-top:.5em;
+  align-self:flex-start;
+  font-weight:600
+}
+
+.add-btn:hover {
+  background:#0d1f18;
+  border-color:var(--teal)
+}
+
+.bless-rm {
+  background:none;
+  border:none;
+  color:#555;
+  cursor:pointer;
+  font-size:14px;
+  padding:0 3px;
+  line-height:1;
+  flex-shrink:0;
+  margin-top:.1em
+}
+
+.bless-rm:hover {
+  color:#F03C3C
+}
+.bless-picker-overlay {
+  position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:900;
+  display:flex;align-items:center;justify-content:center
+}
+.bless-picker {
+  background:#1c1a16;border:1px solid #4a4030;border-radius:8px;
+  width:min(680px,94vw);max-height:74vh;display:flex;flex-direction:column;
+  overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.7)
+}
+.bless-picker-head {
+  padding:10px 14px;border-bottom:1px solid #3a352c;
+  display:flex;gap:8px;align-items:center
+}
+.bless-picker-head strong {color:var(--gold);white-space:nowrap;font-size:.95em}
+.bless-search {
+  flex:1;background:#111;border:1px solid #3a352c;color:var(--white);
+  padding:5px 10px;border-radius:4px;font-size:.88em
+}
+.bless-picker-body {overflow-y:auto;flex:1}
+.bless-sec-hdr {
+  padding:4px 14px;background:#131310;position:sticky;top:0;
+  font-size:.7em;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;
+  border-bottom:1px solid #2a2520
+}
+.bless-opt {
+  display:flex;gap:10px;
+  padding:8px 14px;cursor:pointer;border-bottom:1px solid #1e1c18;align-items:flex-start
+}
+.bless-opt:hover {background:#252320}
+.bless-opt-ic {
+  flex:0 0 auto;width:40px;height:40px;border-radius:4px;background:rgba(0,0,0,.4);
+  display:flex;align-items:center;justify-content:center;overflow:hidden
+}
+.bless-opt-ic img {width:100%;height:100%;object-fit:contain}
+.bless-opt-ic .ph {font-weight:800;color:#fff;opacity:.85;font-size:14px}
+.bless-opt-main {flex:1;min-width:0}
+.bless-opt-head {display:flex;align-items:baseline;gap:8px}
+.bless-opt-name {font-weight:600;color:var(--white);font-size:.88em;line-height:1.3}
+.bless-opt-cost {
+  flex:0 0 auto;font-size:.74em;background:#2a2520;color:#c8a060;
+  padding:1px 6px;border-radius:3px
+}
+.bless-opt-desc {color:#998;font-size:.8em;line-height:1.4;margin-top:3px}
+.bless-picker-foot {
+  padding:8px 14px;border-top:1px solid #3a352c;
+  display:flex;justify-content:space-between;align-items:center;gap:8px
+}
+.bless-picker-foot small {color:#555;font-size:.78em}
+.wpick-overlay {
+  position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:900;
+  display:flex;align-items:center;justify-content:center
+}
+.wpick-modal {
+  background:#1c1a16;border:1px solid #4a4030;border-radius:8px;
+  width:min(720px,96vw);max-height:78vh;display:flex;flex-direction:column;
+  overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.7)
+}
+.wpick-head {
+  padding:10px 14px;border-bottom:1px solid #3a352c;
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap
+}
+.wpick-head strong {color:var(--gold);white-space:nowrap;font-size:.9em}
+.wpick-search {
+  flex:1;min-width:100px;background:#111;border:1px solid #3a352c;
+  color:var(--white);padding:4px 9px;border-radius:4px;font-size:.85em
+}
+.wpick-tabs {
+  display:flex;gap:4px;padding:6px 14px;border-bottom:1px solid #2a2520;
+  flex-wrap:wrap
+}
+.wpick-tab {
+  padding:3px 10px;border-radius:4px;font-size:.78em;cursor:pointer;
+  background:#2a2520;color:#998;border:1px solid transparent
+}
+.wpick-tab.active {background:#3a2e1a;color:var(--gold);border-color:#5a4020}
+.wpick-grid {
+  display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px;
+  overflow-y:auto;flex:1;align-content:flex-start
+}
+.wpick-item {
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:6px;border-radius:6px;cursor:pointer;width:80px;
+  border:1px solid transparent
+}
+.wpick-item:hover {background:#252320;border-color:#4a4030}
+.wpick-item img {width:56px;height:56px;object-fit:contain;image-rendering:auto}
+.wpick-item-name {
+  font-size:.68em;color:#c8bfa8;text-align:center;line-height:1.2;
+  max-width:76px;word-break:break-word
+}
+.wpick-foot {
+  padding:6px 14px;border-top:1px solid #3a352c;
+  display:flex;justify-content:space-between;align-items:center
+}
+.wpick-foot small {color:#555;font-size:.76em}
+
+/* Gemini inscription picker */
+.gem-pick-btn {
+  background:#2a2210;border:1px solid #6b5a10;color:var(--gold);
+  border-radius:4px;padding:1px 7px;font-size:clamp(7px,.8vw,11px);
+  font-weight:700;cursor:pointer;line-height:1.4;white-space:nowrap
+}
+.gem-pick-btn:hover {background:#3a2f10;border-color:var(--gold)}
+.gem-opt {
+  display:grid;grid-template-columns:170px 1fr;gap:3px 12px;
+  padding:9px 14px;cursor:pointer;border-bottom:1px solid #1e1c18;align-items:start
+}
+.gem-opt:hover {background:#252320}
+.gem-opt.gem-off {opacity:.4}
+.gem-opt.gem-off:hover {background:#201d18}
+.gem-name {font-weight:700;color:var(--teal);font-size:.9em;line-height:1.3}
+.gem-avail {
+  display:inline-block;margin-top:4px;font-size:.68em;font-weight:700;
+  padding:1px 6px;border-radius:3px;letter-spacing:.3px
+}
+.gem-avail.ok {background:#143a1c;color:#28FF46;border:1px solid #1f5c2c}
+.gem-avail.no {background:#3a1414;color:#F03C3C;border:1px solid #5c1f1f}
+.gem-avail.unk {background:#2a2520;color:#998;border:1px solid #3a352c}
+.gem-effect {color:#aaa;font-size:.8em;line-height:1.45;grid-column:1/3}
+
+
+.toast {
+  position:fixed;
+  bottom:18px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#1e1b16;
+  border:1px solid var(--gold);
+  
+  color:var(--gold);
+  padding:9px 16px;
+  border-radius:8px;
+  font-size:13px;
+  opacity:0;
+  transition:opacity .25s;
+  pointer-events:none;
+  z-index:100
+}
+
+.toast.show {
+  opacity:1
+}
+
+.skill-tip {
+  position:fixed;
+  background:#1a1814;
+  border:1px solid var(--gold);
+  border-radius:6px;
+  padding:8px 12px;
+  color:var(--white);
+  font-size:clamp(11px,1vw,14px);
+  max-width:340px;
+  z-index:200;
+  display:none;
+  pointer-events:none;
+  line-height:1.5
+}
+
+.stt-name {
+  color:var(--gold);
+  font-weight:800;
+  font-size:clamp(12px,1.1vw,15px);
+  margin-bottom:5px;
+  padding-bottom:4px;
+  border-bottom:1px solid #3a352c;
+  display:flex;
+  align-items:center;
+  gap:8px
+}
+.stt-ic {
+  flex:0 0 auto;
+  width:34px;
+  height:34px;
+  border-radius:4px;
+  background:rgba(0,0,0,.4);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden
+}
+.stt-ic img {width:100%;height:100%;object-fit:contain}
+.stt-ic .ph {font-weight:800;color:#fff;opacity:.85;font-size:13px}
+
+.stt-desc {
+  color:#c8bfa8;
+  font-style:italic;
+  font-size:.88em;
+  margin:4px 0 6px;
+  padding-bottom:6px;
+  border-bottom:1px solid #3a352c;
+  line-height:1.4
+}
+
+.stt-base {
+  color:var(--white)
+}
+
+.stt-r1 {
+  color:#28FF46;
+  margin-top:3px
+}
+.stt-r2 {
+  color:#5A9BFF;
+  margin-top:3px
+}
+.stt-r3 {
+  color:#B45AF0;
+  margin-top:3px
+}
+
+.stt-ri {
+  font-weight:800;
+  margin-right:5px;
+  opacity:.75;
+  font-size:.85em
+}
+
+input[type=file] {
+  display:none
+}
+
+.tier-pop {
+  position:fixed;
+  z-index:300;
+  display:none;
+  gap:5px;
+  padding:6px;
+  background:#0c0b09;
+  border:1px solid #3a352c;
+  border-radius:9px;
+  box-shadow:0 6px 22px rgba(0,0,0,.6)
+}
+
+.tier-pop.show {
+  display:flex
+}
+
+.tier-pop .tp-badge {
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  border:2px solid #fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-weight:800;
+  font-size:13px;
+  cursor:pointer;
+  transition:transform .08s
+}
+
+.tier-pop .tp-badge:hover {
+  transform:scale(1.15)
+}
+
+.tier-pop .tp-badge.sel {
+  box-shadow:0 0 0 2px var(--gold)
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <h1>GUNFIRE REBORN BUILD EDITOR</h1>
+  <select class="btn gold" id="charsel" onchange="onCharSelect()">
+</select>
+  <span style="width:1px;height:22px;background:#3a352c;margin:0 4px">
+</span>
+  <button class="btn gold" onclick="exportPNG()">Export PNG</button>
+  <button class="btn" onclick="saveBuild()">Save build</button>
+  <label class="btn" for="loadfile">Load build</label>
+  <input type="file" id="loadfile" accept=".json" onchange="loadBuild(event)">
+  <span class="hint">Drag a legend badge → ascension/blessing badge to set its tier · click any text to edit</span>
+</div>
+
+<div class="stage-wrap">
+<div class="stage-export" id="stage-export">
+<div class="build-card" id="build-card">
+<div class="stage-top-row" id="stage-top">
+</div>
+<div class="stage" id="stage">
+  <img class="bg" id="bg" src="">
+  <div class="stage-overlay"></div>
+  <div class="asc-area">
+    <div class="asc-trees" id="asc-trees"></div>
+    <div class="extra-sec">
+      <div class="extra-hdr">Extra Ascensions <span class="pnote" style="display:inline;font-weight:400">(from other heroes · max 4)</span><button class="add-btn" id="addExtraBtn" style="margin:0 0 0 auto" onclick="openAscPicker()">+ Add Ascension</button></div>
+      <div class="extra-grid" id="extra-grid"></div>
+    </div>
+  </div>
+</div>
+<div class="stage-bot-row" id="stage-bot">
+</div>
+</div>
+<div class="scrolls-section" id="scrolls-section"></div>
+</div>
+</div>
+<div class="toast" id="toast">
+</div>
+<div class="skill-tip" id="skill-tip">
+</div>
+<div class="tier-pop" id="tier-pop"></div>
+
+<script src="Lib/html2canvas.min.js">
+</script>
+<script src="Data/Weapons.js"></script>
+<script src="Data/Blessings.js"></script>
+<script src="Data/Scrolls.js"></script>
+<script src="Data/Geminis.js"></script>
+<script src="Data/Manifest.js"></script>
+<script>
+const TIERS = ["Z", "S", "A", "B", "C", "D"];
+const TH = {
+  "-": {
+    "b": "#4a4a4a",
+    "f": "#333333"
+  },
+  "Z": {
+    "b": "#B45AF0",
+    "f": "#9637D2"
+  },
+  "S": {
+    "b": "#28FF46",
+    "f": "#14B92D"
+  },
+  "A": {
+    "b": "#5A9BFF",
+    "f": "#3779E1"
+  },
+  "B": {
+    "b": "#DCC31E",
+    "f": "#BEA014"
+  },
+  "C": {
+    "b": "#F03C3C",
+    "f": "#C83737"
+  },
+  "D": {
+    "b": "#A03232",
+    "f": "#8C2D2D"
+  }
+};
+window.CHARACTERS = window.CHARACTERS || {};
+let state = null,
+  charId = "Crown_Prince";
+
+
+
+var ORDER = window.CHARACTER_IDS || [];
+
+
+function initSelect() {
+  const sel = document.getElementById('charsel');
+  sel.innerHTML = '';
+  const chars = Object.values(CHARACTERS);
+  chars.sort((a, b) => {
+    const ia = ORDER.indexOf(a.id),
+      ib = ORDER.indexOf(b.id);
+    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+  });
+  chars.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c.id;
+    const m = c.background && c.background.match(/BG_Hero_(.+?)\.webp/i);
+    o.textContent = c.name + (m ? ' (' + m[1].replace(/_/g, ' ') + ')' : '');
+    sel.appendChild(o);
+  });
+  sel.value = charId;
+}
+
+function onCharSelect() {
+  charId = document.getElementById('charsel').value;
+  const ch = CHARACTERS[charId];
+  if (!ch) return;
+  state.charId = charId;
+  state.name = ch.name;
+  state.background = ch.background;
+  state.portrait = ch.portrait || '';
+  state.ascensions = (ch.ascensions || []).map(a => ({
+    ...a,
+    tier: '-'
+  }));
+  state.extraAscensions = [];
+  buildStage();
+  toast('Loaded ' + ch.name);
+}
+
+function buildStage() {
+  const bg = document.getElementById('bg');
+  if (state.background && state.background !== 'EMBEDDED') bg.src = state.background;
+  ['stage-top', 'stage-bot'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = '';
+  });
+  renderAscTrees();
+  renderExtra();
+  buildPanels();
+  renderScrolls();
+}
+
+function esc(s) {
+  return (s == null ? '' : String(s)).replace(/[&<>"]/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+function initials(s) {
+  s = (s || '').trim();
+  if (!s) return '?';
+  const w = s.split(/\s+/);
+  return (w[0][0] + (w[1] ? w[1][0] : '')).toUpperCase();
+}
+
+// onerror handler for inline <img>: swap a broken icon for its initials placeholder
+function imgFallback(img) {
+  const span = document.createElement('span');
+  span.className = 'ph';
+  span.textContent = img.alt || '?';
+  img.replaceWith(span);
+}
+
+// small icon cell (img with initials fallback) for blessing rows/options
+function blessIconHTML(it, cls) {
+  if (it.img)
+    return `<div class="${cls}"><img src="${esc(it.img)}" alt="${esc(initials(it.name))}" onerror="imgFallback(this)"></div>`;
+  return `<div class="${cls}"><span class="ph">${esc(initials(it.name))}</span></div>`;
+}
+
+function attachTierDrop(el, cb) {
+  el.addEventListener('dragover', e => {
+    e.preventDefault();
+    el.classList.add('drop-over');
+  });
+  el.addEventListener('dragleave', () => el.classList.remove('drop-over'));
+  el.addEventListener('drop', e => {
+    e.preventDefault();
+    el.classList.remove('drop-over');
+    const t = e.dataTransfer.getData('tier');
+    if (t && TH[t]) cb(t);
+  });
+}
+
+/* small click popup of tier badges (alternative to legend drag) */
+const TIER_CHOICES = ["Z", "S", "A", "B", "C", "D", "-"];
+
+function openTierPop(anchor, current, cb) {
+  const pop = document.getElementById('tier-pop');
+  pop.innerHTML = '';
+  TIER_CHOICES.forEach(t => {
+    const b = document.createElement('div');
+    b.className = 'tp-badge' + (t === current ? ' sel' : '');
+    b.style.background = TH[t].f;
+    b.textContent = t === '-' ? '–' : t;
+    b.title = t === '-' ? 'Clear tier' : 'Tier ' + t;
+    b.addEventListener('click', ev => {
+      ev.stopPropagation();
+      cb(t);
+      closeTierPop();
+    });
+    pop.appendChild(b);
+  });
+  pop.classList.add('show');
+  const r = anchor.getBoundingClientRect();
+  const pw = pop.offsetWidth,
+    ph = pop.offsetHeight;
+  let lx = r.left,
+    ly = r.bottom + 6;
+  if (lx + pw > window.innerWidth - 8) lx = window.innerWidth - 8 - pw;
+  if (ly + ph > window.innerHeight - 8) ly = r.top - ph - 6;
+  pop.style.left = Math.max(8, lx) + 'px';
+  pop.style.top = Math.max(8, ly) + 'px';
+}
+
+function closeTierPop() {
+  document.getElementById('tier-pop').classList.remove('show');
+}
+document.addEventListener('click', e => {
+  const pop = document.getElementById('tier-pop');
+  if (pop.classList.contains('show') && !pop.contains(e.target)) closeTierPop();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeTierPop();
+    const gem = document.getElementById('gem-picker-overlay');
+    if (gem && gem.style.display === 'flex') closeGeminiPicker();
+    const scr = document.getElementById('scroll-picker-overlay');
+    if (scr && scr.style.display === 'flex') closeScrollPicker();
+  }
+});
+
+/* keep pasted content as plain text in editable fields (avoids markup injection / stray formatting) */
+document.addEventListener('paste', e => {
+  const el = e.target;
+  if (el && el.isContentEditable) {
+    e.preventDefault();
+    const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+    document.execCommand('insertText', false, text);
+  }
+});
+
+function makeAscCard(a, i) {
+  const d = document.createElement('div');
+  d.className = 'asc-card';
+  d.style.borderColor = TH[a.tier].b;
+
+  const ic = document.createElement('div');
+  ic.className = 'asc-icon';
+  if (a.icon) {
+    const img = document.createElement('img');
+    img.src = a.icon;
+    img.alt = a.name;
+    img.onerror = () => { ic.innerHTML = `<span class="ph">${esc(initials(a.name))}</span>`; };
+    ic.appendChild(img);
+  } else {
+    ic.innerHTML = `<span class="ph">${esc(initials(a.name))}</span>`;
+  }
+
+  const lbl = document.createElement('div');
+  lbl.className = 'lbl';
+  lbl.contentEditable = 'true';
+  lbl.spellcheck = false;
+  lbl.setAttribute('data-placeholder', 'Ascension name');
+  lbl.textContent = a.name;
+  lbl.addEventListener('input', () => a.name = lbl.textContent);
+
+  const bdg = document.createElement('div');
+  bdg.className = 'asc-badge';
+  bdg.textContent = a.tier;
+  bdg.style.background = TH[a.tier].f;
+  const setTier = t => {
+    a.tier = t;
+    bdg.textContent = t;
+    bdg.style.background = TH[t].f;
+    d.style.borderColor = TH[t].b;
+  };
+  attachTierDrop(bdg, setTier);
+  bdg.addEventListener('click', e => {
+    e.stopPropagation();
+    openTierPop(bdg, a.tier, setTier);
+  });
+
+  if (a.tooltip) {
+    d.addEventListener('mouseenter', e => showTip(e, a.name, a.tooltip, a.icon));
+    d.addEventListener('mousemove', moveTip);
+    d.addEventListener('mouseleave', hideTip);
+  }
+
+  d.appendChild(ic);
+  d.appendChild(lbl);
+  d.appendChild(bdg);
+  return d;
+}
+
+function renderAscTrees() {
+  const host = document.getElementById('asc-trees');
+  host.innerHTML = '';
+  const ch = CHARACTERS[state.charId] || {};
+  const trees = ch.trees || [];
+  const ascs = state.ascensions || [];
+  const groups = trees.length || 3;
+  const perTree = Math.ceil(ascs.length / groups) || 1;
+  for (let g = 0; g < groups; g++) {
+    const col = document.createElement('div');
+    col.className = 'asc-tree';
+    const t = trees[g];
+    const hdr = document.createElement('div');
+    hdr.className = 'asc-tree-hdr';
+    hdr.innerHTML = `<div class="asc-tree-name">${esc(t ? t.name : 'Tree ' + (g + 1))}</div>` +
+      `<div class="asc-tree-sub">${esc((t && t.subtitle) || '')}</div>`;
+    col.appendChild(hdr);
+    for (let k = g * perTree; k < (g + 1) * perTree && k < ascs.length; k++) {
+      col.appendChild(makeAscCard(ascs[k], k));
+    }
+    host.appendChild(col);
+  }
+}
+
+function makeExtraCard(a, i) {
+  const d = document.createElement('div');
+  d.className = 'extra-card';
+  d.style.borderColor = TH[a.tier].b;
+
+  const ic = document.createElement('div');
+  ic.className = 'asc-icon';
+  if (a.icon) {
+    const img = document.createElement('img');
+    img.src = a.icon;
+    img.alt = a.name;
+    img.onerror = () => { ic.innerHTML = `<span class="ph">${esc(initials(a.name))}</span>`; };
+    ic.appendChild(img);
+  } else {
+    ic.innerHTML = `<span class="ph">${esc(initials(a.name))}</span>`;
+  }
+
+  const body = document.createElement('div');
+  body.className = 'ec-body';
+  const nm = document.createElement('div');
+  nm.className = 'extra-name';
+  nm.contentEditable = 'true';
+  nm.spellcheck = false;
+  nm.setAttribute('data-placeholder', 'Ascension name');
+  nm.textContent = a.name;
+  nm.addEventListener('input', () => a.name = nm.textContent);
+  body.appendChild(nm);
+  if (a.source) {
+    const src = document.createElement('div');
+    src.className = 'extra-src';
+    src.textContent = 'from ' + a.source;
+    body.appendChild(src);
+  }
+
+  const bdg = document.createElement('div');
+  bdg.className = 'asc-badge';
+  bdg.textContent = a.tier;
+  bdg.style.background = TH[a.tier].f;
+  const setTier = t => {
+    a.tier = t;
+    bdg.textContent = t;
+    bdg.style.background = TH[t].f;
+    d.style.borderColor = TH[t].b;
+  };
+  attachTierDrop(bdg, setTier);
+  bdg.addEventListener('click', e => {
+    e.stopPropagation();
+    openTierPop(bdg, a.tier, setTier);
+  });
+
+  if (a.tooltip) {
+    d.addEventListener('mouseenter', e => showTip(e, a.name + (a.source ? ' — ' + a.source : ''), a.tooltip, a.icon));
+    d.addEventListener('mousemove', moveTip);
+    d.addEventListener('mouseleave', hideTip);
+  }
+
+  const rm = document.createElement('div');
+  rm.className = 'extra-rm';
+  rm.textContent = '×';
+  rm.title = 'Remove';
+  rm.addEventListener('click', () => removeSlot(i));
+
+  d.appendChild(ic);
+  d.appendChild(body);
+  d.appendChild(bdg);
+  d.appendChild(rm);
+  return d;
+}
+
+function renderExtra() {
+  const host = document.getElementById('extra-grid');
+  host.innerHTML = '';
+  if (!state.extraAscensions) state.extraAscensions = [];
+  state.extraAscensions.forEach((a, i) => host.appendChild(makeExtraCard(a, i)));
+  const btn = document.getElementById('addExtraBtn');
+  if (btn) {
+    const full = state.extraAscensions.length >= 4;
+    btn.disabled = full;
+    btn.style.opacity = full ? '.4' : '';
+    btn.style.cursor = full ? 'not-allowed' : 'pointer';
+  }
+}
+
+function showTip(e, name, tip, icon) {
+  if (!tip) return;
+  const t = document.getElementById('skill-tip');
+  const icHTML = icon ?
+    `<img src="${esc(icon)}" alt="${esc(initials(name))}" onerror="imgFallback(this)">` :
+    `<span class="ph">${esc(initials(name))}</span>`;
+  let h = `<div class="stt-name"><span class="stt-ic">${icHTML}</span><span>${esc(name)||'Skill'}</span></div>`;
+  if (tip.desc) h += `<div class="stt-desc">${esc(tip.desc)}</div>`;
+  if (tip.base) h += `<div class="stt-base">${esc(tip.base)}</div>`;
+  else {
+    if (tip.r1) h += `<div class="stt-r1">
+<span class="stt-ri">I</span>${esc(tip.r1)}</div>`;
+    if (tip.r2) h += `<div class="stt-r2">
+<span class="stt-ri">II</span>${esc(tip.r2)}</div>`;
+    if (tip.r3) h += `<div class="stt-r3">
+<span class="stt-ri">III</span>${esc(tip.r3)}</div>`;
+  }
+  t.innerHTML = h;
+  t.style.display = 'block';
+  moveTip(e);
+}
+
+function moveTip(e) {
+  const t = document.getElementById('skill-tip');
+  const tw = t.offsetWidth,
+    th = t.offsetHeight;
+  let lx = e.clientX + 14,
+    ly = e.clientY + 14;
+  if (lx + tw > window.innerWidth - 8) lx = e.clientX - tw - 10;
+  if (ly + th > window.innerHeight - 8) ly = e.clientY - th - 10;
+  t.style.left = lx + 'px';
+  t.style.top = ly + 'px';
+}
+
+function hideTip() {
+  document.getElementById('skill-tip').style.display = 'none';
+}
+
+/* ---------- panels ---------- */
+function flowPanel(flex, inner, container) {
+  const p = document.createElement('div');
+  p.className = 'panel';
+  p.style.flex = flex;
+  p.innerHTML = inner;
+  container.appendChild(p);
+  return p;
+}
+
+function ed(cls, val, attr) {
+  return `<div class="${cls}" contenteditable spellcheck="false" ${attr}>${val}</div>`;
+}
+
+function buildPanels() {
+  const b = state.build;
+  const T = document.getElementById('stage-top');
+  const B = document.getElementById('stage-bot');
+  // BUILD TITLE (top-left) — editable title/notes + character portrait
+  const portraitSrc = state.portrait || (CHARACTERS[state.charId] && CHARACTERS[state.charId].portrait) || '';
+  const bt = flowPanel(35,
+    `<div style="display:flex;gap:10px;align-items:flex-start;height:100%">
+       ${portraitSrc ? `<img class="char-portrait" src="${esc(portraitSrc)}" alt="portrait" onerror="this.style.display='none'">` : ''}
+       <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+         ${ed('ptitle', esc(b.title), 'data-f="title" data-placeholder="Build Name"')}
+         ${ed('pbody', esc(b.info), 'data-f="info" data-placeholder="Overview / strategy notes"')}
+       </div>
+     </div>`, T);
+  bt.querySelectorAll('[data-f]').forEach(e => e.oninput = () => b[e.dataset.f] = e.textContent);
+
+  // WEAPONS (top-right) — Primary + Secondary with weapon images
+  const wp = flowPanel(65,
+    `<div style="display:flex;gap:4%;height:100%">
+       <div style="flex:1;display:flex;flex-direction:column">
+         <div style="display:flex;align-items:flex-start;gap:.5em;margin-bottom:.2em">
+           <div class="wimg-wrap" id="wimg-p" title="Click to set weapon image" style="width:clamp(32px,4.2vw,58px);height:clamp(32px,4.2vw,58px);flex-shrink:0;margin:0">
+             ${b.primary.img?`<img src="${esc(b.primary.img)}">`:`<div class="wimg-placeholder">+</div>`}
+           </div>
+           <div style="flex:1;min-width:0">
+             <div class="ptitle" style="margin:0 0 .08em">⚙ Primary</div>
+             <div class="wname" contenteditable spellcheck="false" data-fp="name" data-placeholder="Weapon name">${esc(b.primary.name)}</div>
+           </div>
+         </div>
+         <div class="pbody" contenteditable spellcheck="false" data-fp="info" data-placeholder="Weapon description">${esc(b.primary.info)}</div>
+         <div class="psub" style="display:flex;align-items:center;gap:.4em">Best Gemini Inscription:<button class="gem-pick-btn" type="button" onclick="openGeminiPicker()" title="Choose a Gemini inscription">✦ pick</button></div>
+         <div class="psubbody" contenteditable spellcheck="false" data-fp="gemini" data-placeholder="Best Gemini Inscription">${esc(b.primary.gemini)}</div>
+       </div>
+       <div style="flex:1;display:flex;flex-direction:column">
+         <div style="display:flex;align-items:flex-start;gap:.5em;margin-bottom:.2em">
+           <div class="wimg-wrap" id="wimg-s" title="Click to set weapon image" style="width:clamp(32px,4.2vw,58px);height:clamp(32px,4.2vw,58px);flex-shrink:0;margin:0">
+             ${b.secondary.img?`<img src="${esc(b.secondary.img)}">`:`<div class="wimg-placeholder">+</div>`}
+           </div>
+           <div style="flex:1;min-width:0">
+             <div class="ptitle" style="margin:0 0 .08em">⚙ Secondary</div>
+             <div class="wname" contenteditable spellcheck="false" data-fs="name" data-placeholder="Weapon name">${esc(b.secondary.name)}</div>
+           </div>
+         </div>
+         <div class="pbody" contenteditable spellcheck="false" data-fs="info" data-placeholder="Weapon description">${esc(b.secondary.info)}</div>
+         <div class="psub">Weapon Notes:</div>
+         <div class="pbody" contenteditable spellcheck="false" data-fs="notes" data-placeholder="Weapon notes">${esc(b.secondary.notes)}</div>
+       </div>
+     </div>`, T);
+  wp.querySelectorAll('[data-fp]').forEach(e => e.oninput = () => b.primary[e.dataset.fp] = e.textContent);
+  wp.querySelectorAll('[data-fs]').forEach(e => e.oninput = () => b.secondary[e.dataset.fs] = e.textContent);
+
+  function makeImgUpload(wrapId, key) {
+    const wrap = wp.querySelector('#' + wrapId);
+    wrap.style.cursor = 'pointer';
+    wrap.addEventListener('click', () => openWeaponPicker(key));
+  }
+  makeImgUpload('wimg-p', 'primary');
+  makeImgUpload('wimg-s', 'secondary');
+
+  // LEGEND (bottom-left) — drag badges to Ascensions or Blessings to set tier
+  const L = [
+    ["Z", "Critical, must get"],
+    ["S", "Core, high priority"],
+    ["A", "Strong, grab when available"],
+    ["B", "Secondary Ascensions"],
+    ["C", "Situational"],
+    ["D", "Useless, never pick these"]
+  ];
+  const lp = flowPanel(24,
+    `<div class="ptitle">Legend <span class="pnote" style="display:inline;font-size:clamp(6px,.75vw,10px)">(drag to set tier)</span>
+</div>` +
+    L.map(([t, txt]) => `<div class="legend-row">
+<div class="legend-badge" style="background:${TH[t].f}" draggable="true" data-tier="${t}">${t}</div>
+<div class="legend-txt">- ${txt}</div>
+</div>`).join(''), B);
+  lp.querySelectorAll('[data-tier]').forEach(badge => {
+    badge.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('tier', badge.dataset.tier);
+      e.dataTransfer.effectAllowed = 'copy';
+    });
+  });
+
+  // SPIRIT BLESSINGS (bottom-right)
+  const bl = flowPanel(76,
+    `<div class="ptitle">⚙ Spirit Blessings <span class="pnote" style="display:inline" contenteditable spellcheck="false" data-f="blessingNote" data-placeholder="e.g. prioritise X blessing early">${esc(b.blessingNote)}</span>
+</div>` +
+    b.blessings.map((it, i) => `<div class="bless-row">
+        <div class="bless-badge" style="background:${TH[it.tier].f}" data-bi="${i}">${esc(it.tier)}</div>
+        ${blessIconHTML(it, 'bless-icon')}
+        <div style="flex:1">
+<span class="bless-name" contenteditable spellcheck="false" data-bn="${i}" data-placeholder="Blessing name">${esc(it.name)}</span>
+        <div class="bless-desc" contenteditable spellcheck="false" data-bd="${i}" data-placeholder="Blessing description">${esc(it.info)}</div>
+</div>
+        <button class="bless-rm" onclick="removeBlessing(${i})" title="Remove blessing">×</button>
+       </div>`).join('') +
+    `<button class="add-btn" onclick="openBlessPicker()">+ Add Blessing</button>`, B);
+  bl.querySelectorAll('[data-bi]').forEach(x => {
+    const i = +x.dataset.bi;
+    const setTier = t => {
+      b.blessings[i].tier = t;
+      x.textContent = t;
+      x.style.background = TH[t].f;
+    };
+    attachTierDrop(x, setTier);
+    x.addEventListener('click', e => {
+      e.stopPropagation();
+      openTierPop(x, b.blessings[i].tier, setTier);
+    });
+  });
+  bl.querySelectorAll('[data-bn]').forEach(e => e.oninput = () => b.blessings[+e.dataset.bn].name = e.textContent);
+  bl.querySelectorAll('[data-bd]').forEach(e => e.oninput = () => b.blessings[+e.dataset.bd].info = e.textContent);
+  bl.querySelector('[data-f="blessingNote"]').oninput = function() {
+    b.blessingNote = this.textContent;
+  };
+}
+
+function rebuildPanels() {
+  ['stage-top', 'stage-bot'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = '';
+  });
+  buildPanels();
+}
+
+
+
+let _wpickTarget = null;
+
+function openWeaponPicker(key) {
+  _wpickTarget = key;
+  document.getElementById('wpick-overlay').style.display = 'flex';
+  document.getElementById('wpick-search').value = '';
+  document.querySelector('.wpick-tab.active')?.classList.remove('active');
+  document.querySelector('.wpick-tab[data-t="All"]').classList.add('active');
+  renderWeaponGrid('All', '');
+  setTimeout(() => document.getElementById('wpick-search').focus(), 40);
+}
+
+function closeWeaponPicker() {
+  document.getElementById('wpick-overlay').style.display = 'none';
+  _wpickTarget = null;
+}
+
+function renderWeaponGrid(type, q) {
+  q = (q || '').toLowerCase();
+  const filtered = WEAPONS.filter(w =>
+    (type === 'All' || w.type === type) &&
+    (!q || w.name.toLowerCase().includes(q))
+  );
+  const grid = document.getElementById('wpick-grid');
+  grid.innerHTML = '';
+  if (!filtered.length) {
+    grid.innerHTML = '<div style="padding:20px;color:#555;font-size:.9em">No weapons match.</div>';
+    return;
+  }
+  filtered.forEach(w => {
+    const div = document.createElement('div');
+    div.className = 'wpick-item';
+    const img = document.createElement('img');
+    img.src = w.img;
+    img.alt = w.name;
+    img.onerror = () => { img.style.opacity = '.3'; };
+    const label = document.createElement('div');
+    label.className = 'wpick-item-name';
+    label.textContent = w.name;
+    div.appendChild(img);
+    div.appendChild(label);
+    div.addEventListener('click', () => selectWeapon(w.name, w.img));
+    grid.appendChild(div);
+  });
+}
+
+function selectWeapon(name, img) {
+  if (!_wpickTarget) return;
+  const b = state.build;
+  b[_wpickTarget].name = name;
+  b[_wpickTarget].img = img;
+  rebuildPanels();
+  closeWeaponPicker();
+}
+
+/* ---------- Gemini inscription picker ----------
+   Gemini only triggers when BOTH weapons carry the SAME inscription, so we
+   flag which inscriptions can roll on the currently-selected Primary+Secondary. */
+function openGeminiPicker() {
+  document.getElementById('gem-picker-overlay').style.display = 'flex';
+  renderGeminiPicker();
+}
+
+function closeGeminiPicker() {
+  document.getElementById('gem-picker-overlay').style.display = 'none';
+}
+
+function renderGeminiPicker() {
+  const b = state.build;
+  const pName = (b.primary.name || '').trim();
+  const sName = (b.secondary.name || '').trim();
+  const pAvail = GEMINI_WEAPONS[pName];   // undefined = unknown weapon / not selected
+  const sAvail = GEMINI_WEAPONS[sName];
+  const body = document.getElementById('gem-picker-body');
+
+  // availability for the pair: known only if both weapons have data
+  const pairKnown = !!(pAvail && sAvail);
+  const onBoth = k => pairKnown && pAvail.includes(k) && sAvail.includes(k);
+
+  const note = document.getElementById('gem-picker-note');
+  if (!pName || !sName) {
+    note.textContent = 'Select both weapons to see which Geminis can roll on your pair.';
+  } else if (!pairKnown) {
+    note.textContent = 'No Gemini data for one of these weapons — showing all inscriptions.';
+  } else {
+    note.textContent = 'Pairing ' + pName + ' + ' + sName + ' · ✓ = can roll on both weapons.';
+  }
+
+  // available first, then sort by name
+  const list = GEMINIS.slice().sort((x, y) => {
+    const ax = onBoth(x.key) ? 0 : 1,
+      ay = onBoth(y.key) ? 0 : 1;
+    return ax - ay || x.name.localeCompare(y.name);
+  });
+
+  body.innerHTML = '';
+  list.forEach(g => {
+    const opt = document.createElement('div');
+    let avail = '',
+      off = false;
+    if (pairKnown) {
+      if (onBoth(g.key)) {
+        avail = '<span class="gem-avail ok">✓ Both weapons</span>';
+      } else {
+        const miss = [];
+        if (!pAvail.includes(g.key)) miss.push(pName);
+        if (!sAvail.includes(g.key)) miss.push(sName);
+        avail = '<span class="gem-avail no">✗ Not on ' + esc(miss.join(' & ')) + '</span>';
+        off = true;
+      }
+    } else {
+      avail = '<span class="gem-avail unk">availability unknown</span>';
+    }
+    opt.className = 'gem-opt' + (off ? ' gem-off' : '');
+    opt.innerHTML =
+      `<div class="gem-name">✦ ${esc(g.name)}${avail}</div>` +
+      `<div class="gem-effect">${esc(g.effect)}</div>`;
+    opt.addEventListener('click', () => selectGemini(g));
+    body.appendChild(opt);
+  });
+}
+
+function selectGemini(g) {
+  state.build.primary.gemini = g.name + ' — ' + g.effect;
+  rebuildPanels();
+  closeGeminiPicker();
+}
+
+function openBlessPicker() {
+  document.getElementById('bless-picker-overlay').style.display = 'flex';
+  const inp = document.getElementById('bless-search');
+  inp.value = '';
+  renderBlessPicker('');
+  setTimeout(() => inp.focus(), 40);
+}
+
+function closeBlessPicker() {
+  document.getElementById('bless-picker-overlay').style.display = 'none';
+}
+
+function renderBlessPicker(q) {
+  q = (q || '').toLowerCase();
+  const charSpecific = (BLESSINGS[charId] || []);
+  const chName = (CHARACTERS[charId] || {}).name || '';
+  const body = document.getElementById('bless-picker-body');
+  body.innerHTML = '';
+
+  function addSection(label, list) {
+    const matching = list.filter(b =>
+      !q || b.name.toLowerCase().includes(q) || b.desc.toLowerCase().includes(q)
+    );
+    if (!matching.length) return;
+    const hdr = document.createElement('div');
+    hdr.className = 'bless-sec-hdr';
+    hdr.textContent = label;
+    body.appendChild(hdr);
+    matching.forEach(b => {
+      const div = document.createElement('div');
+      div.className = 'bless-opt';
+      div.innerHTML = blessIconHTML(b, 'bless-opt-ic') +
+        `<div class="bless-opt-main"><div class="bless-opt-head"><span class="bless-opt-name">${esc(b.name)}</span><span class="bless-opt-cost">${esc(b.cost)} SE</span></div><div class="bless-opt-desc">${esc(b.desc)}</div></div>`;
+      div.addEventListener('click', () => addBlessingFromPicker(b.name, b.desc, b.img));
+      body.appendChild(div);
+    });
+  }
+
+  if (charSpecific.length) addSection(chName + ' Exclusive', charSpecific);
+  addSection('General', BLESSINGS.general);
+
+  if (!body.children.length)
+    body.innerHTML = '<div style="padding:16px;color:#555;font-size:.9em">No blessings match.</div>';
+}
+
+function addBlessingFromPicker(name, desc, img) {
+  state.build.blessings.push({tier: '-', name: name, info: desc, img: img || ''});
+  rebuildPanels();
+  closeBlessPicker();
+}
+
+function removeBlessing(i) {
+  state.build.blessings.splice(i, 1);
+  rebuildPanels();
+}
+
+/* ---------- Occult Scrolls ---------- */
+const SCROLL_RARITY = {
+  normal: {c: '#cfcfcf', label: 'Normal'},
+  rare: {c: '#5A9BFF', label: 'Rare'},
+  legendary: {c: '#FF9D2E', label: 'Legendary'},
+  cursed: {c: '#B45AF0', label: 'Cursed'}
+};
+
+function renderScrolls() {
+  const host = document.getElementById('scrolls-section');
+  if (!host) return;
+  if (!state.build.scrolls) state.build.scrolls = [];
+  const list = state.build.scrolls;
+  host.innerHTML =
+    `<div class="ptitle">⚙ Occult Scrolls <span class="pnote" style="display:inline;font-weight:400" contenteditable spellcheck="false" data-f="scrollNote" data-placeholder="priority / notes">${esc(state.build.scrollNote || '')}</span></div>` +
+    `<div id="scroll-list">` +
+    list.map((it, i) => {
+      const r = SCROLL_RARITY[it.rarity] || {c: '#888', label: ''};
+      return `<div class="scroll-row" style="--rar:${r.c}">
+        <div class="bless-badge" style="background:${TH[it.tier].f}" data-si="${i}">${esc(it.tier)}</div>
+        ${blessIconHTML(it, 'bless-icon')}
+        <div style="flex:1;min-width:0">
+          <span class="scroll-name" contenteditable spellcheck="false" data-sn="${i}" data-placeholder="Scroll name">${esc(it.name)}</span><span class="scroll-rar">${esc(r.label)}</span>
+          <div class="scroll-desc" contenteditable spellcheck="false" data-sd="${i}" data-placeholder="Effect">${esc(it.info)}</div>
+        </div>
+        <button class="scroll-rm" onclick="removeScroll(${i})" title="Remove scroll">×</button>
+      </div>`;
+    }).join('') +
+    `</div>` +
+    `<button class="add-btn" onclick="openScrollPicker()" style="margin-top:6px">+ Add Scroll</button>`;
+
+  host.querySelectorAll('[data-si]').forEach(x => {
+    const i = +x.dataset.si;
+    const setTier = t => {
+      list[i].tier = t;
+      x.textContent = t;
+      x.style.background = TH[t].f;
+    };
+    attachTierDrop(x, setTier);
+    x.addEventListener('click', e => {
+      e.stopPropagation();
+      openTierPop(x, list[i].tier, setTier);
+    });
+  });
+  host.querySelectorAll('[data-sn]').forEach(e => e.oninput = () => list[+e.dataset.sn].name = e.textContent);
+  host.querySelectorAll('[data-sd]').forEach(e => e.oninput = () => list[+e.dataset.sd].info = e.textContent);
+  const note = host.querySelector('[data-f="scrollNote"]');
+  if (note) note.oninput = () => state.build.scrollNote = note.textContent;
+}
+
+function removeScroll(i) {
+  state.build.scrolls.splice(i, 1);
+  renderScrolls();
+}
+
+let _scrollRarFilter = 'All';
+
+function openScrollPicker() {
+  document.getElementById('scroll-picker-overlay').style.display = 'flex';
+  const inp = document.getElementById('scroll-search');
+  inp.value = '';
+  renderScrollPicker('');
+  setTimeout(() => inp.focus(), 40);
+}
+
+function closeScrollPicker() {
+  document.getElementById('scroll-picker-overlay').style.display = 'none';
+}
+
+function setScrollRarFilter(r, btn) {
+  _scrollRarFilter = r;
+  btn.parentElement.querySelectorAll('.wpick-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderScrollPicker(document.getElementById('scroll-search').value);
+}
+
+function renderScrollPicker(q) {
+  q = (q || '').toLowerCase();
+  const body = document.getElementById('scroll-picker-body');
+  body.innerHTML = '';
+  ['normal', 'rare', 'legendary', 'cursed'].forEach(rar => {
+    if (_scrollRarFilter !== 'All' && _scrollRarFilter !== rar) return;
+    const r = SCROLL_RARITY[rar];
+    const matching = SCROLLS.filter(s => s.rarity === rar &&
+      (!q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q)));
+    if (!matching.length) return;
+    const hdr = document.createElement('div');
+    hdr.className = 'bless-sec-hdr';
+    hdr.style.color = r.c;
+    hdr.textContent = r.label + ' (' + matching.length + ')';
+    body.appendChild(hdr);
+    matching.forEach(s => {
+      const div = document.createElement('div');
+      div.className = 'bless-opt';
+      div.style.borderLeft = '3px solid ' + r.c;
+      div.innerHTML = blessIconHTML(s, 'bless-opt-ic') +
+        `<div class="bless-opt-main"><div class="bless-opt-head"><span class="bless-opt-name">${esc(s.name)}</span></div><div class="bless-opt-desc">${esc(s.desc)}</div></div>`;
+      div.addEventListener('click', () => addScrollFromPicker(s));
+      body.appendChild(div);
+    });
+  });
+  if (!body.children.length)
+    body.innerHTML = '<div style="padding:16px;color:#555;font-size:.9em">No scrolls match.</div>';
+}
+
+function addScrollFromPicker(s) {
+  if (!state.build.scrolls) state.build.scrolls = [];
+  state.build.scrolls.push({tier: '-', name: s.name, info: s.desc, img: s.img, rarity: s.rarity});
+  renderScrolls();
+  closeScrollPicker();
+}
+
+function removeSlot(i) {
+  state.extraAscensions.splice(i, 1);
+  renderExtra();
+}
+
+/* ---------- Extra-ascension picker (ascensions from OTHER heroes) ---------- */
+function openAscPicker() {
+  if (!state.extraAscensions) state.extraAscensions = [];
+  if (state.extraAscensions.length >= 4) {
+    toast('Max 4 extra ascensions');
+    return;
+  }
+  document.getElementById('asc-picker-overlay').style.display = 'flex';
+  const inp = document.getElementById('asc-search');
+  inp.value = '';
+  renderAscPicker('');
+  setTimeout(() => inp.focus(), 40);
+}
+
+function closeAscPicker() {
+  document.getElementById('asc-picker-overlay').style.display = 'none';
+}
+
+function renderAscPicker(q) {
+  q = (q || '').toLowerCase();
+  const body = document.getElementById('asc-picker-body');
+  body.innerHTML = '';
+  const order = ORDER.filter(cid => CHARACTERS[cid] && cid !== state.charId);
+
+  order.forEach(cid => {
+    const ch = CHARACTERS[cid];
+    const matching = (ch.ascensions || []).filter(a => {
+      if (!q) return true;
+      const dt = a.tooltip ? Object.values(a.tooltip).join(' ') : '';
+      return a.name.toLowerCase().includes(q) || dt.toLowerCase().includes(q);
+    });
+    if (!matching.length) return;
+
+    const hdr = document.createElement('div');
+    hdr.className = 'bless-sec-hdr';
+    hdr.textContent = ch.name;
+    body.appendChild(hdr);
+
+    matching.forEach(a => {
+      const opt = document.createElement('div');
+      opt.className = 'apick-opt';
+      const ic = document.createElement('div');
+      ic.className = 'apick-ic';
+      if (a.icon) {
+        const img = document.createElement('img');
+        img.src = a.icon;
+        img.alt = a.name;
+        img.onerror = () => { ic.innerHTML = `<span class="ph">${esc(initials(a.name))}</span>`; };
+        ic.appendChild(img);
+      } else {
+        ic.innerHTML = `<span class="ph">${esc(initials(a.name))}</span>`;
+      }
+      const txt = document.createElement('div');
+      const desc = a.tooltip ? (a.tooltip.desc || a.tooltip.base || a.tooltip.r1 || '') : '';
+      txt.innerHTML = `<div class="apick-name">${esc(a.name)}</div>` +
+        (desc ? `<div class="apick-desc">${esc(desc)}</div>` : '');
+      opt.appendChild(ic);
+      opt.appendChild(txt);
+      opt.addEventListener('click', () => addAscFromPicker(a, ch.name));
+      body.appendChild(opt);
+    });
+  });
+
+  if (!body.children.length)
+    body.innerHTML = '<div style="padding:16px;color:#555;font-size:.9em">No ascensions match.</div>';
+}
+
+function addAscFromPicker(a, source) {
+  if (!state.extraAscensions) state.extraAscensions = [];
+  if (state.extraAscensions.length >= 4) {
+    toast('Max 4 extra ascensions');
+    closeAscPicker();
+    return;
+  }
+  const copy = JSON.parse(JSON.stringify(a));
+  copy.tier = '-';
+  copy.source = source;
+  state.extraAscensions.push(copy);
+  renderExtra();
+  if (state.extraAscensions.length >= 4) closeAscPicker();
+}
+
+function toast(m) {
+  const t = document.getElementById('toast');
+  t.textContent = m;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+function saveBuild() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {
+    type: 'application/json'
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (state.name || 'build').replace(/[^a-z0-9]+/gi, '_').toLowerCase() + '_build.json';
+  a.click();
+  toast('Build saved');
+}
+
+function loadBuild(ev) {
+  const f = ev.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      state = JSON.parse(r.result);
+      if (!state.extraAscensions) state.extraAscensions = [];
+      if (state.build && !state.build.scrolls) state.build.scrolls = [];
+      if (state.charId && CHARACTERS[state.charId]) {
+        charId = state.charId;
+        const sel = document.getElementById('charsel');
+        if (sel) sel.value = charId;
+        if (!state.portrait) state.portrait = CHARACTERS[charId].portrait || '';
+      }
+      buildStage();
+      toast('Build loaded');
+    } catch (e) {
+      toast('Could not read that file');
+    }
+  };
+  r.readAsText(f);
+  ev.target.value = '';
+}
+
+function exportPNG() {
+  toast('Rendering…');
+  const el = document.getElementById('stage-export');
+  html2canvas(el, {
+    backgroundColor: '#13110e',
+    scale: 2,
+    useCORS: true
+  }).then(c => {
+    const a = document.createElement('a');
+    a.href = c.toDataURL('image/png');
+    a.download = (state.name || 'build').replace(/[^a-z0-9]+/gi, '_').toLowerCase() + '.png';
+    a.click();
+    toast('PNG exported');
+  });
+}
+
+function loadCharacters() {
+  const ids = window.CHARACTER_IDS || [];
+  return Promise.all(ids.map(id => new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'Data/Characters/' + id + '.js';
+    s.onload = resolve;
+    s.onerror = () => reject(new Error(s.src));
+    document.head.appendChild(s);
+  })));
+}
+
+function startApp() {
+  initSelect();
+  // Start with current character's ascensions (all unrated "-")
+  const _initCh = CHARACTERS[charId] || {};
+  state = {
+    charId: charId,
+    name: _initCh.name || '',
+    background: _initCh.background || '',
+    portrait: _initCh.portrait || '',
+    ascensions: (_initCh.ascensions || []).map(a => ({
+      ...a,
+      tier: '-'
+    })),
+    extraAscensions: [],
+    build: {
+      title: '',
+      info: '',
+      primary: {
+        name: '',
+        info: '',
+        gemini: ''
+      },
+      secondary: {
+        name: '',
+        info: '',
+        notes: ''
+      },
+      blessings: [],
+      blessingNote: '',
+      scrolls: [],
+      scrollNote: ''
+    }
+  };
+  buildStage();
+}
+
+loadCharacters().then(startApp).catch(err => {
+  console.error('Failed to load character data', err);
+  toast('Could not load character data (keep the Data/ folder next to this file)');
+});
+</script>
+<div id="wpick-overlay" class="wpick-overlay" style="display:none"
+  onclick="if(event.target===this)closeWeaponPicker()">
+  <div class="wpick-modal">
+    <div class="wpick-head">
+      <strong>Select Weapon</strong>
+      <input class="wpick-search" id="wpick-search" type="text" placeholder="Search..."
+        oninput="renderWeaponGrid(document.querySelector('.wpick-tab.active')?.dataset.t||'All',this.value)"
+        onkeydown="if(event.key==='Escape')closeWeaponPicker()">
+      <button class="add-btn" onclick="closeWeaponPicker()" style="flex-shrink:0">✕</button>
+    </div>
+    <div class="wpick-tabs"><button class="wpick-tab" data-t="All" onclick="this.parentElement.querySelectorAll('.wpick-tab').forEach(b=>b.classList.remove('active'));this.classList.add('active');renderWeaponGrid('All',document.getElementById('wpick-search').value)">All</button><button class="wpick-tab" data-t="Pistol" onclick="this.parentElement.querySelectorAll('.wpick-tab').forEach(b=>b.classList.remove('active'));this.classList.add('active');renderWeaponGrid('Pistol',document.getElementById('wpick-search').value)">Pistol</button><button class="wpick-tab" data-t="SMG" onclick="this.parentElement.querySelectorAll('.wpick-tab').forEach(b=>b.classList.remove('active'));this.classList.add('active');renderWeaponGrid('SMG',document.getElementById('wpick-search').value)">SMG</button><button class="wpick-tab" data-t="Shotgun" onclick="this.parentElement.querySelectorAll('.wpick-tab').forEach(b=>b.classList.remove('active'));this.classList.add('active');renderWeaponGrid('Shotgun',document.getElementById('wpick-search').value)">Shotgun</button><button class="wpick-tab" data-t="Rifle" onclick="this.parentElement.querySelectorAll('.wpick-tab').forEach(b=>b.classList.remove('active'));this.classList.add('active');renderWeaponGrid('Rifle',document.getElementById('wpick-search').value)">Rifle</button><button class="wpick-tab" data-t="Sniper" onclick="this.parentElement.querySelectorAll('.wpick-tab').forEach(b=>b.classList.remove('active'));this.classList.add('active');renderWeaponGrid('Sniper',document.getElementById('wpick-search').value)">Sniper</button><button class="wpick-tab" data-t="Launcher" onclick="this.parentElement.querySelectorAll('.wpick-tab').forEach(b=>b.classList.remove('active'));this.classList.add('active');renderWeaponGrid('Launcher',document.getElementById('wpick-search').value)">Launcher</button><button class="wpick-tab" data-t="Injector" onclick="this.parentElement.querySelectorAll('.wpick-tab').forEach(b=>b.classList.remove('active'));this.classList.add('active');renderWeaponGrid('Injector',document.getElementById('wpick-search').value)">Injector</button><button class="wpick-tab" data-t="Staff" onclick="this.parentElement.querySelectorAll('.wpick-tab').forEach(b=>b.classList.remove('active'));this.classList.add('active');renderWeaponGrid('Staff',document.getElementById('wpick-search').value)">Staff</button><button class="wpick-tab" data-t="Melee" onclick="this.parentElement.querySelectorAll('.wpick-tab').forEach(b=>b.classList.remove('active'));this.classList.add('active');renderWeaponGrid('Melee',document.getElementById('wpick-search').value)">Melee</button></div>
+    <div class="wpick-grid" id="wpick-grid"></div>
+    <div class="wpick-foot">
+      <small>Click weapon to fill name + image · sets Primary or Secondary slot</small>
+    </div>
+  </div>
+</div>
+<div id="asc-picker-overlay" class="bless-picker-overlay" style="display:none"
+  onclick="if(event.target===this)closeAscPicker()">
+  <div class="bless-picker">
+    <div class="bless-picker-head">
+      <strong>Add Ascension (from another hero)</strong>
+      <input class="bless-search" id="asc-search" type="text" placeholder="Search ascensions..."
+        oninput="renderAscPicker(this.value)"
+        onkeydown="if(event.key==='Escape')closeAscPicker()">
+      <button class="add-btn" onclick="closeAscPicker()" style="flex-shrink:0">✕</button>
+    </div>
+    <div class="bless-picker-body" id="asc-picker-body"></div>
+    <div class="bless-picker-foot">
+      <small>Click to add · set tier via legend drag · max 4</small>
+    </div>
+  </div>
+</div>
+<div id="bless-picker-overlay" class="bless-picker-overlay" style="display:none"
+  onclick="if(event.target===this)closeBlessPicker()">
+  <div class="bless-picker">
+    <div class="bless-picker-head">
+      <strong>Add Spirit Blessing</strong>
+      <input class="bless-search" id="bless-search" type="text" placeholder="Search blessings..."
+        oninput="renderBlessPicker(this.value)"
+        onkeydown="if(event.key==='Escape')closeBlessPicker()">
+      <button class="add-btn" onclick="closeBlessPicker()" style="flex-shrink:0">✕</button>
+    </div>
+    <div class="bless-picker-body" id="bless-picker-body"></div>
+    <div class="bless-picker-foot">
+      <small>Click to add · set tier via legend drag</small>
+      <button class="add-btn" onclick="addBlessingFromPicker('','')">+ Add blank</button>
+    </div>
+  </div>
+</div>
+<div id="gem-picker-overlay" class="bless-picker-overlay" style="display:none"
+  onclick="if(event.target===this)closeGeminiPicker()">
+  <div class="bless-picker">
+    <div class="bless-picker-head">
+      <strong>✦ Gemini Inscription</strong>
+      <span id="gem-picker-note" style="flex:1;font-size:.78em;color:#998"></span>
+      <button class="add-btn" onclick="closeGeminiPicker()" style="flex-shrink:0">✕</button>
+    </div>
+    <div class="bless-picker-body" id="gem-picker-body"></div>
+    <div class="bless-picker-foot">
+      <small>Gemini triggers only when both weapons share the same inscription · click to set</small>
+    </div>
+  </div>
+</div>
+<div id="scroll-picker-overlay" class="bless-picker-overlay" style="display:none"
+  onclick="if(event.target===this)closeScrollPicker()">
+  <div class="bless-picker" style="width:min(760px,95vw)">
+    <div class="bless-picker-head">
+      <strong>Add Occult Scroll</strong>
+      <input class="bless-search" id="scroll-search" type="text" placeholder="Search name or effect..."
+        oninput="renderScrollPicker(this.value)"
+        onkeydown="if(event.key==='Escape')closeScrollPicker()">
+      <button class="add-btn" onclick="closeScrollPicker()" style="flex-shrink:0">✕</button>
+    </div>
+    <div class="wpick-tabs">
+      <button class="wpick-tab active" onclick="setScrollRarFilter('All',this)">All</button>
+      <button class="wpick-tab" onclick="setScrollRarFilter('normal',this)">Normal</button>
+      <button class="wpick-tab" onclick="setScrollRarFilter('rare',this)">Rare</button>
+      <button class="wpick-tab" onclick="setScrollRarFilter('legendary',this)">Legendary</button>
+      <button class="wpick-tab" onclick="setScrollRarFilter('cursed',this)">Cursed</button>
+    </div>
+    <div class="bless-picker-body" id="scroll-picker-body"></div>
+    <div class="bless-picker-foot">
+      <small>Search matches scroll names and effect text · click to add · set tier via badge</small>
+    </div>
+  </div>
+</div>
+</body>
+</html>
